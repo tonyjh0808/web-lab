@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1320">
+<title>온도지도 · 대한민국 현재 기온</title>
+<meta name="description" content="전국의 현재 기온과 체감온도를 색으로 비교하고, 시군구별 날씨와 시간별 기온을 확인하세요.">
+<link rel="icon" href="logo.svg">
+<link rel="preload" as="font" href="ondo.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui.css">
+<script defer src="cities.js"></script>
+<script defer src="forecast.js"></script>
+<script defer src="atlas.js"></script>
+<script defer src="map.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons"><defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5 5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20.7 10A8.8 8.8 0 0 0 5.2 6.5L3 9m0 0V3.6M3 9h5.4M3.3 14a8.8 8.8 0 0 0 15.5 3.5L21 15m0 0v5.4M21 15h-5.4"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 7.6v.1" stroke-width="2.7"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.3-8 12-8 12s-8-6.7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="temp" viewBox="0 0 24 24"><path d="M9 14V5a3 3 0 0 1 6 0v9a4.6 4.6 0 1 1-6 0Z"/><path d="M12 9v8.7"/><circle fill="currentColor" cx="12" cy="17.5" r="1"/></symbol>
+<symbol id="feel" viewBox="0 0 24 24"><path d="M6 15V5a2.6 2.6 0 0 1 5.2 0v10a4.1 4.1 0 1 1-5.2 0ZM8.6 10v8M15 8h3a2.6 2.6 0 1 0-2.5-3.1M15 12h4a2 2 0 1 1-1.9 2.6"/></symbol>
+<symbol id="humidity" viewBox="0 0 24 24"><path d="M12 2S4.6 10.6 4.6 14.4a7.4 7.4 0 1 0 14.8 0C19.4 10.6 12 2 12 2Z"/><path d="M8.6 14.5c0 2 1.5 3.4 3.4 3.5"/></symbol>
+<symbol id="wind" viewBox="0 0 24 24"><path d="M3 8h8a2.4 2.4 0 1 0-2.3-3M2 12h17a2.8 2.8 0 1 0-2.7-3.3M4 16h9a2.7 2.7 0 1 1-2.6 3.1"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M4.5 12h15"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></symbol>
+<symbol id="gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.7 2.1"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+</defs></svg>
+<header>
+ <h1><img src="logo.svg" width="37" height="37" alt="">온도지도</h1>
+ <div class="searchbox">
+  <svg class="icon"><use href="#search"/></svg>
+  <input id="query" type="search" autocomplete="off" placeholder="지역 검색" aria-label="시군구 또는 지역 검색" aria-expanded="false" role="combobox" aria-controls="results" aria-autocomplete="list">
+  <kbd>/</kbd>
+  <div id="results" role="listbox" aria-label="검색 결과" class="glass" hidden></div>
+ </div>
+ <div class="status"><i></i><span id="stamp" role="status">기온 불러오는 중</span></div>
+ <button class="plain" id="update" title="새로고침" aria-label="기온 새로고침"><svg class="icon"><use href="#refresh"/></svg></button>
+ <span class="sep"></span>
+ <button class="plain" id="about" aria-label="지도 정보" title="지도 정보"><svg class="icon"><use href="#info"/></svg></button>
+</header>
+<main>
+ <div id="map" tabindex="0" aria-label="대한민국 기온 지도. 방향키로 이동하고 더하기와 빼기 키로 확대하거나 축소합니다. 홈 키로 전국 보기.">
+  <canvas id="surface" aria-hidden="true"></canvas><div id="markers"></div>
+ </div>
+ <div class="switch glass" role="group" aria-label="지도에 표시할 온도">
+  <button id="actual" aria-pressed="true"><svg class="icon"><use href="#temp"/></svg>기온</button>
+  <button id="apparent" aria-pressed="false"><svg class="icon"><use href="#feel"/></svg>체감온도</button>
+ </div>
+ <section class="glass detail" id="detail" aria-label="선택 지역 날씨" aria-live="polite">
+  <div class="cityhead"><svg class="icon"><use href="#pin"/></svg><h2 id="city">서울특별시</h2>
+   <button class="plain" id="closeCard" title="지역 정보 닫기" aria-label="지역 정보 닫기"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <div class="summary">
+   <div><div class="reading"><b id="value">–</b><span>°C</span></div><p id="sky">기온 불러오는 중</p></div>
+   <div id="weatherIcon" aria-hidden="true"></div>
+  </div>
+  <button id="expandCard" aria-expanded="false" aria-label="상세 날씨 펼치기"><svg class="icon"><use href="#chev"/></svg></button>
+  <div id="more">
+   <div class="stats">
+    <div><span><svg class="icon"><use id="otherIcon" href="#temp"/></svg><span id="otherLabel">체감</span></span><b id="other">–</b></div>
+    <div><span><svg class="icon"><use href="#humidity"/></svg>습도</span><b id="humidityVal">–</b></div>
+    <div><span><svg class="icon"><use href="#wind"/></svg>풍속</span><b id="windVal">–</b></div>
+   </div>
+   <div class="forecast"><h3><svg class="icon"><use href="#clock"/></svg><span id="chartTitle">시간별 기온</span></h3><div id="chart"></div></div>
+  </div>
+ </section>
+ <div class="tools">
+  <button class="glass" id="locate" title="내 위치 주변" aria-label="내 위치 주변"><svg class="icon"><use href="#gps"/></svg></button>
+  <button class="glass" id="home" title="전국 보기" aria-label="전국 보기"><svg class="icon"><use href="#fit"/></svg></button>
+  <div class="glass zoom"><button id="zoomIn" title="확대" aria-label="확대"><svg class="icon"><use href="#plus"/></svg></button><button id="zoomOut" title="축소" aria-label="축소"><svg class="icon"><use href="#minus"/></svg></button></div>
+ </div>
+ <div class="legend glass"><div class="key"><strong id="unit">기온 (°C)</strong><span id="range"></span></div><div id="gradient"></div><div id="ticks"></div></div>
+ <div id="notice" role="status" hidden></div>
+ <div class="credits"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a><span> · </span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <button id="sources">지도 출처</button></div>
+</main>
+<dialog id="infoBox">
+ <div class="dialoghead"><img src="logo.svg" width="28" height="28" alt=""><h2>온도지도 정보</h2><form method="dialog"><button class="plain" aria-label="닫기"><svg class="icon"><use href="#close"/></svg></button></form></div>
+ <h3>지도 보는 법</h3>
+ <p>마우스 휠이나 두 손가락으로 확대·축소하고 드래그로 이동하세요. 지역을 누르면 해당 지점의 날씨와 시간별 예보가 보입니다. 지역 검색에서 시군구를 찾을 수도 있습니다.</p>
+ <h3>기온과 체감온도</h3>
+ <p>전국 95개 지점의 <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo</a> 기상 모델 추정값입니다. 한국 시간 기준으로 15분마다 확인하며, 관측소 실측값과 다를 수 있습니다. 체감온도는 바람, 습도, 일사량 등을 고려한 값입니다.</p>
+ <p>지도의 색은 가까운 지점의 값에 더 큰 가중치를 주어 계산합니다. 색상 범위는 전국 기온 분포에 따라 달라집니다. 시군구를 선택하면 그 지역 대표 좌표의 예보를 따로 조회하므로 지도 색과 차이가 날 수 있습니다.</p>
+ <h3>데이터 출처</h3>
+ <p>기상 자료 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 색상 보간 및 시간별 예보 가공<br>주요 지점 좌표 <a href="https://minwon.kma.go.kr/main/obvStn.do" target="_blank" rel="noopener">기상청 관측 지점 정보</a> 등</p>
+ <p>본 데이터는 통계청 통계지리정보서비스(<a href="https://sgis.kostat.go.kr" target="_blank" rel="noopener">SGIS</a>)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공 <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">vuski/admdongkor</a>), CC BY 4.0으로 배포됩니다. 2026년 10월 경계를 병합·단순화했습니다. <a href="data-license.txt" target="_blank">이용 조건</a></p>
+ <p>주변국 경계 <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · 지형 음영 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> (2026.12.18) · Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p>
+ <p>글꼴 <a href="font-license.txt" target="_blank">Pretendard 기반 부분 글꼴 · SIL OFL 1.1</a></p>
+</dialog>
+</body>
+</html>

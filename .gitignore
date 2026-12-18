@@ -1,0 +1,11 @@
+# Local development
+.env
+.env.*
+.openai/
+node_modules/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.log
+liars-room/tools/intents.js
+liars-room/tools/pulse.gif

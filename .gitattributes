@@ -1,0 +1,9 @@
+* -text
+*.js text eol=lf
+*.cjs text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+ondo-map/dist/atlas.js -text
+ondo-map/dist/cities.js -text

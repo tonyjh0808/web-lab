@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Web Lab에서 AI 자율주행 실험, 한국어 추리 게임, 대한민국 온도지도를 만나보세요.">
+<title>Web Lab · 자율주행, 추리 게임, 온도지도</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e1013;color:#f5f6f8;font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+body>div{margin:auto;width:min(90%,1250px)}
+h1,h2,p{margin:0}a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid #82ddff;outline-offset:6px}
+header,footer,.repo,h1,h2{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:20px}
+header{padding:clamp(25px,5.6vh,64px) 0 25px;border-bottom:1px solid #323539}
+h1{font-size:clamp(30px,3.4vw,50px);letter-spacing:-.075em;gap:.33em}
+h1 svg{width:1em}
+.repo{font-size:.91rem;gap:.5rem;font-weight:600;border:1px solid #393c42;padding:10px 15px;border-radius:30px}
+.repo:hover{background:#21262b}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,32px);margin:clamp(35px,8vh,100px) 0}
+main a{display:flex;flex-direction:column;min-width:0;--accent:#c2ff50}
+main a:nth-child(2){--accent:#ff6467}
+main a:nth-child(3){--accent:#68d9ff}
+.art{position:relative;aspect-ratio:1.12;overflow:hidden;border-radius:15px;margin-bottom:24px;background:#181c1e;isolation:isolate}
+.art:after{content:"";position:absolute;inset:0;border:1px solid #ffffff20;border-radius:inherit;pointer-events:none}
+.art>.scene{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform .5s cubic-bezier(.18,.84,.4,1)}
+.art>img.scene{object-position:50% 30%;filter:saturate(.82)}
+.art .ecg{position:absolute;inset:auto 0 0;width:100%;background:linear-gradient(transparent,#12090aef)}
+.art .mark{position:absolute;left:5%;top:5%;width:10.5%;height:10.5%;filter:drop-shadow(0 1px 6px #000)}
+.tag{font:bold 12px/1.35 "Courier New",monospace;color:var(--accent);letter-spacing:.09em}
+h2{font-size:clamp(1.28rem,2.1vw,1.96rem);letter-spacing:-.054em;line-height:1.25;margin:9px 0 12px;justify-content:space-between;gap:4px}
+h2 svg{flex:none;width:1.08em;height:1.08em;transition:transform .2s,color .2s}
+p{font-size:clamp(.93rem,1.18vw,1.03rem);line-height:1.72;color:#b6bac4;letter-spacing:-.024em}
+main a:is(:hover,:focus-visible) h2 svg{transform:translate(2px,-2px);color:var(--accent)}
+main a:is(:hover,:focus-visible) .scene{transform:scale(1.046)}
+footer{padding:22px 0 40px;border-top:1px solid #323539;font-size:.8rem;line-height:1.65;color:#999faa;flex-wrap:wrap}
+footer a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:820px){main{grid-template-columns:1fr;gap:44px;margin:32px auto 46px}body>div{max-width:540px}.art{margin-bottom:19px;aspect-ratio:1.4}h2{font-size:1.55rem;margin-bottom:7px}footer{gap:6px}.art>img.scene{object-fit:cover}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></symbol></svg>
+<div>
+<header>
+<h1><svg aria-hidden="true" viewBox="0 0 42 34"><path d="M0 31 12 3h8L8 31Z" fill="#c2ff50"/><path d="M11 31 23 3h8L19 31Z" fill="#ff626b"/><path d="M22 31 34 3h8L30 31Z" fill="#66d4ff"/></svg>Web Lab</h1>
+<a class="repo" href="https://github.com/tonyjh0808/web-lab">GitHub <svg width="16" height="16" aria-hidden="true"><use href="#arrow"/></svg></a>
+</header>
+<main>
+<a href="./neurodrive/dist/index.html">
+<div class="art" aria-hidden="true">
+<svg class="scene" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="green" x2=".8" y2="1"><stop stop-color="#121d1c"/><stop offset="1" stop-color="#355338"/></linearGradient>
+<linearGradient id="trail" x2="0" y2="1"><stop stop-color="#b9f84a" stop-opacity=".45"/><stop offset="1" stop-color="#aaff55" stop-opacity="0"/></linearGradient>
+<pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M0 23V0H23" stroke="white" opacity=".08" fill="none"/></pattern>
+<path id="road" d="M289 510C64 428 124 222 210 153S380 74 339-95"/>
+</defs>
+<rect width="400" height="360" fill="url(#green)"/><rect width="400" height="360" fill="url(#grid)"/>
+<g fill="none"><use href="#road" stroke="#070d0a" stroke-width="193" opacity=".5"/><use href="#road" stroke="#cae1cb" stroke-width="173"/><use href="#road" stroke="#bb443e" stroke-width="173" stroke-dasharray="14 16"/><use href="#road" stroke="#101721" stroke-width="154"/><use href="#road" stroke="#919899" stroke-width="149"/><use href="#road" stroke="#24292e" stroke-width="144"/><use href="#road" stroke="#eee" opacity=".4" stroke-width="2" stroke-dasharray="15 15"/></g>
+<g transform="translate(182 182) rotate(39)">
+<path d="M-16 30Q-35 113 40 190L72 178Q0 96 16 30Z" fill="url(#trail)"/>
+<g stroke="#ccff63" stroke-width="1.4" fill="#e4ff9e">
+<path d="M0 0 -79 0"/><circle cx="-79" cy="0" r="3.5"/><path d="M0 0 -86 -58"/><circle cx="-86" cy="-58" r="3.5"/><path d="M0 0 -94 -174"/><circle cx="-94" cy="-174" r="3.5"/><path d="M0 0 0 -210"/><circle cx="0" cy="-210" r="3.5"/><path d="M0 0 80 -145"/><circle cx="80" cy="-145" r="3.5"/><path d="M0 0 78 -57"/><circle cx="78" cy="-57" r="3.5"/><path d="M0 0 75 0"/><circle cx="75" cy="0" r="3.5"/>
+</g>
+<rect x="-24" y="-41" width="48" height="89" rx="13" fill="#0b0e0f"/>
+<rect x="-21" y="-42" width="42" height="84" rx="11" fill="#baff35" stroke="#dcff85" stroke-width="2"/>
+<path d="M-17-18Q0-29 17-18V24Q0 30-17 24Z" fill="#15262d"/><rect x="-13" y="-7" width="26" height="25" rx="4" fill="#baff35"/>
+<path d="M-16-33l8-3m16 0 8 3" stroke="white" stroke-width="4"/><path d="M-16 35h9m14 0h9" stroke="#fe453b" stroke-width="4"/>
+</g></svg>
+<img class="mark" src="./neurodrive/dist/mark.svg" alt="">
+</div>
+<span class="tag" lang="en">01 / SIMULATION</span>
+<h2>NeuroDrive<svg aria-hidden="true"><use href="#arrow"/></svg></h2>
+<p>자동차 100대가 코너를 도는 법을 배웁니다. 돌연변이율을 바꾸면 몇 세대 만에 한 바퀴를 완주할까요?</p>
+</a>
+<a href="./liars-room/dist/index.html">
+<div class="art" aria-hidden="true">
+<img class="scene" src="./liars-room/dist/suspects.png" alt="">
+<svg class="ecg" viewBox="0 0 400 130"><path d="M0 82H38l5-9 7 15 9-6H122l5-6 6 8 5-2h15l6 9 9-51 8 65 8-23h13q9-18 17 0h72l6-10 5 17 7-7h96" stroke="#ff494f" stroke-width="2" fill="none"/></svg>
+<img class="mark" src="./liars-room/dist/mark.svg" alt="">
+</div>
+<span class="tag" lang="en">02 / MYSTERY</span>
+<h2>범인은 거짓말을 한다<svg aria-hidden="true"><use href="#arrow"/></svg></h2>
+<p>다섯 용의자에게 직접 질문하세요. 알리바이와 증거가 어긋나는 지점을 찾아 범인과 동기를 밝혀내세요.</p>
+</a>
+<a href="./ondo-map/dist/index.html">
+<div class="art" aria-hidden="true">
+<svg class="scene" viewBox="-425 -365 830 747" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="ocean"><stop stop-color="#1b4162"/><stop offset="1" stop-color="#0a1729"/></radialGradient>
+<linearGradient id="heat" x1=".6" x2=".35" y1="0" y2="1"><stop stop-color="#6b55fb"/><stop offset=".23" stop-color="#1381fc"/><stop offset=".48" stop-color="#21c6cd"/><stop offset=".7" stop-color="#68ef80"/><stop offset=".92" stop-color="#ffd65a"/><stop offset="1" stop-color="#ff7948"/></linearGradient>
+<pattern id="tile" width="68" height="68" patternUnits="userSpaceOnUse"><path d="M0 68V0H68" stroke="#fff" stroke-width="2" opacity=".14" fill="none"/></pattern>
+</defs>
+<rect x="-430" y="-375" width="860" height="780" fill="url(#ocean)"/>
+<rect x="-430" y="-375" width="860" height="780" fill="url(#tile)"/>
+<g transform="translate(20 -25) scale(.89)">
+<path fill="url(#heat)" stroke="#dbf9ff" stroke-opacity=".56" stroke-width="1.5" d="M130,84 126,85 126,89 123,91 125,91 125,95 120,103 111,106 112,111 107,110 107,107 105,107 104,111 106,110 110,116 108,117 103,111 101,116 101,113 99,113 100,117 97,116 97,119 93,111 90,113 90,108 88,116 86,114 88,113 83,113 83,115 86,115 83,124 80,115 83,113 78,112 79,109 76,110 78,111 77,114 70,111 69,105 67,105 67,108 64,106 65,104 61,106 59,98 62,97 59,97 56,100 60,106 57,107 60,107 61,114 64,115 57,117 59,114 56,114 58,112 55,112 54,108 52,111 45,110 47,114 37,117 36,122 47,114 48,117 46,117 50,120 48,124 41,124 44,125 42,138 45,136 44,133 48,136 45,138 45,142 42,143 44,144 44,148 42,148 44,150 41,152 39,148 36,148 38,145 33,144 35,142 39,145 40,143 37,141 42,139 39,139 38,136 38,139 36,137 32,138 30,135 36,134 33,128 30,134 27,135 27,130 22,129 20,130 20,136 15,134 13,137 10,133 12,132 3,132 5,131 3,128 5,127 5,121 3,120 6,113 3,114 3,119 -2,118 2,122 -1,126 -3,124 -7,125 -8,121 -11,129 -21,130 -23,128 -22,124 -36,137 -40,130 -42,132 -39,135 -41,138 -36,142 -36,145 -30,139 -22,141 -26,157 -30,157 -34,153 -36,159 -37,157 -39,159 -37,159 -36,168 -42,165 -42,168 -45,164 -44,159 -42,160 -45,159 -44,156 -40,154 -45,146 -48,146 -46,142 -49,139 -48,137 -51,138 -51,142 -61,144 -64,142 -58,146 -63,150 -60,151 -63,154 -61,158 -55,160 -56,162 -60,159 -55,164 -52,163 -51,166 -54,167 -50,168 -49,172 -51,175 -54,173 -61,174 -57,175 -60,176 -56,178 -57,182 -62,183 -62,186 -66,185 -68,187 -67,191 -73,186 -74,181 -86,181 -89,178 -80,165 -80,172 -78,173 -80,172 -79,168 -74,157 -71,160 -72,163 -69,164 -67,161 -67,153 -74,156 -76,150 -81,160 -87,159 -95,167 -103,168 -99,170 -102,175 -99,177 -101,176 -101,179 -104,180 -102,187 -106,186 -106,190 -113,189 -112,193 -122,187 -120,186 -120,178 -122,169 -123,184 -126,185 -127,191 -137,194 -140,202 -139,206 -144,205 -147,209 -149,206 -148,201 -153,202 -154,200 -151,200 -153,198 -150,198 -151,195 -148,194 -149,191 -152,193 -155,190 -152,189 -154,188 -154,181 -156,181 -154,180 -157,177 -161,180 -162,176 -169,176 -170,171 -171,173 -174,170 -171,169 -171,167 -174,167 -174,158 -170,152 -166,155 -163,170 -155,174 -153,172 -159,169 -158,165 -160,168 -163,166 -162,158 -162,161 -166,161 -161,156 -164,154 -162,151 -155,149 -156,147 -161,150 -165,148 -159,142 -162,124 -164,126 -163,133 -169,132 -168,130 -171,127 -169,124 -167,127 -165,126 -166,123 -161,118 -165,118 -168,112 -170,118 -172,115 -174,116 -173,120 -176,119 -177,121 -176,117 -180,116 -179,118 -180,115 -184,115 -184,111 -181,109 -175,111 -174,105 -168,107 -165,103 -166,113 -163,115 -161,112 -160,120 -157,119 -158,117 -154,114 -156,112 -154,111 -158,110 -166,100 -162,97 -168,101 -170,100 -170,93 -167,93 -168,88 -162,85 -160,78 -156,79 -160,73 -155,70 -157,70 -153,61 -148,57 -141,57 -137,52 -134,55 -133,53 -135,50 -149,52 -153,50 -154,45 -147,38 -140,35 -137,31 -137,25 -127,25 -122,30 -122,25 -131,19 -127,16 -121,17 -120,13 -116,11 -123,14 -139,14 -138,7 -148,7 -148,4 -145,3 -127,0 -134,-1 -133,-4 -138,-10 -135,-11 -139,-12 -142,-17 -149,-19 -151,-17 -147,-24 -143,-24 -147,-27 -145,-33 -150,-40 -144,-44 -152,-48 -150,-53 -153,-62 -151,-64 -155,-69 -155,-74 -152,-75 -154,-85 -158,-74 -164,-78 -165,-90 -166,-82 -164,-77 -171,-72 -171,-82 -174,-84 -173,-91 -180,-84 -187,-83 -188,-85 -185,-85 -183,-89 -178,-88 -178,-90 -182,-94 -186,-94 -185,-90 -188,-88 -187,-93 -190,-96 -187,-96 -184,-106 -182,-105 -183,-101 -181,-102 -182,-111 -180,-110 -179,-113 -175,-114 -176,-110 -178,-110 -176,-107 -173,-109 -172,-121 -169,-122 -170,-115 -167,-110 -171,-105 -168,-104 -172,-102 -171,-99 -166,-102 -167,-107 -163,-103 -163,-110 -157,-113 -160,-115 -158,-116 -167,-119 -166,-126 -158,-127 -155,-125 -151,-117 -152,-113 -151,-122 -155,-128 -150,-133 -136,-124 -128,-124 -122,-121 -117,-107 -115,-107 -115,-110 -109,-111 -110,-116 -114,-116 -117,-123 -122,-125 -120,-125 -121,-128 -126,-129 -123,-132 -124,-139 -118,-142 -122,-143 -120,-146 -125,-145 -131,-138 -133,-142 -131,-144 -135,-144 -135,-148 -130,-151 -133,-150 -135,-156 -121,-155 -120,-161 -115,-158 -118,-162 -127,-162 -133,-166 -126,-174 -134,-167 -142,-168 -138,-171 -141,-179 -138,-180 -141,-180 -141,-183 -138,-182 -140,-185 -136,-188 -140,-187 -139,-192 -147,-207 -145,-200 -148,-197 -153,-200 -154,-198 -163,-201 -164,-204 -160,-205 -160,-208 -165,-213 -166,-219 -165,-224 -157,-229 -149,-223 -147,-217 -149,-221 -139,-219 -133,-223 -134,-231 -131,-234 -133,-234 -133,-245 -117,-250 -113,-265 -110,-268 -103,-268 -105,-271 -102,-279 -99,-279 -86,-291 -85,-289 -75,-293 -70,-290 -60,-294 -49,-289 -41,-294 -32,-292 -22,-295 -16,-287 -9,-290 0,-286 1,-291 8,-291 27,-304 31,-315 31,-327 36,-329 47,-308 45,-306 55,-291 63,-266 88,-229 105,-211 105,-203 112,-197 111,-192 114,-187 112,-186 114,-187 118,-183 121,-175 126,-172 127,-165 133,-160 136,-154 134,-152 135,-145 139,-135 143,-132 141,-130 142,-108 148,-95 148,-87 141,-77 145,-61 143,-60 144,-53 138,-41 137,-32 139,-28 137,-25 144,-12 137,-6 139,-3 141,-4 139,-2 146,1 156,-11 158,-7 158,-1 152,8 154,12 149,26 148,38 144,44 147,51 145,52 145,60 143,60 143,63 145,63 141,65 139,58 136,56 139,61 136,61 139,63 135,67 134,64 135,68 137,68 136,79 130,83ZM64,150 68,156 62,155 64,158 58,159 61,155 58,154 60,150 55,151 57,149 54,149 58,148 59,142 52,143 51,146 47,138 53,132 62,136 59,129 61,126 61,128 64,128 65,125 61,125 65,120 65,125 68,124 67,118 70,118 72,122 69,124 73,130 70,137 75,136 72,139 73,142 70,143 73,144 74,149 67,146 67,150 65,150ZM-183,328 -182,321 -169,308 -123,296 -110,301 -109,308 -106,307 -105,309 -107,309 -106,313 -108,312 -114,324 -116,324 -115,326 -122,327 -125,331 -136,332 -140,336 -148,335 -153,338 -155,335 -163,337 -167,335 -170,337 -170,341 -180,335 -184,329ZM-189,197 -191,193 -189,190 -187,191 -188,188 -183,186 -181,182 -179,184 -178,179 -174,179 -176,173 -171,174 -167,179 -166,177 -162,182 -162,186 -164,186 -163,191 -167,196 -168,193 -168,196 -171,195 -170,200 -172,200 -172,196 -182,202 -187,201 -185,198 -188,198ZM0,157 -5,158 -5,150 -10,151 -9,156 -14,156 -19,143 -17,135 -14,135 -15,132 -11,129 -7,130 -7,136 -10,137 -10,140 -6,146 0,143 7,145 5,148 6,154 4,155 6,158 2,159 1,156 1,158ZM-143,-159 -135,-153 -135,-148 -138,-154 -140,-153 -139,-150 -142,-152 -144,-149 -146,-150 -146,-154 -143,-154 -146,-161 -144,-159 -143,-162 -135,-165 -143,-160ZM-158,158 -154,159 -154,163 -148,167 -152,162 -138,168 -146,164 -144,161 -148,163 -149,158 -153,157 -152,155 -158,156 -156,156 -157,154 -161,157ZM-168,133 -165,136 -169,138 -167,138 -168,140 -163,140 -164,145 -167,145 -165,143 -167,141 -177,141 -177,139 -174,140 -173,138 -172,140 -172,137 -170,137 -172,133 -168,134ZM-156,-52 -157,-50 -163,-51 -168,-58 -167,-68 -169,-73 -166,-76 -160,-74 -161,-66 -157,-53ZM-126,203 -122,209 -127,207 -126,210 -131,209 -136,204 -135,197 -138,196 -129,196 -126,202ZM-189,173 -192,179 -197,180 -194,177 -197,178 -197,176 -192,174 -195,168 -193,167 -190,172ZM-191,132 -190,138 -195,142 -198,139 -203,139 -199,133 -195,134 -194,130 -192,132ZM-114,202 -110,202 -110,204 -112,204 -112,207 -114,205 -115,208 -117,205 -125,204 -114,202ZM-94,200 -90,203 -93,202 -92,204 -96,207 -95,203 -97,204 -101,200 -99,201 -97,198 -95,201ZM-21,159 -22,162 -19,164 -21,171 -19,173 -23,173 -29,169 -24,161 -26,155 -21,158ZM-116,193 -113,197 -121,198 -123,201 -122,198 -125,198 -123,193 -117,190 -116,193ZM-77,188 -79,192 -86,193 -88,190 -90,191 -91,187 -78,184 -77,187ZM-188,114 -191,117 -196,115 -196,112 -189,105 -184,105 -188,111ZM-161,-180 -164,-180 -164,-184 -157,-188 -151,-188 -149,-192 -142,-188 -156,-177 -160,-180ZM1,138 3,139 4,135 7,139 5,141 9,144 -3,142 -4,139 -1,135 3,132 1,137ZM-142,224 -138,224 -138,226 -142,225 -142,227 -149,230 -150,225 -147,222 -143,225ZM284,-183 280,-185 279,-190 291,-193 292,-185 288,-184 288,-181 285,-183ZM-134,223 -132,227 -134,231 -137,228 -135,223 -137,221 -134,220 -132,223ZM-186,137 -184,140 -191,148 -194,141 -189,141 -189,137 -186,138ZM-187,152 -182,153 -181,158 -188,162 -194,158 -192,153 -194,151 -188,150ZM-106,198 -105,200 -108,201 -113,200 -114,194 -106,197 -106,194 -106,197ZM-325,-245 -327,-246 -330,-243 -330,-240 -336,-241 -339,-245 -338,-248 -327,-248 -327,-246ZM-188,-155 -183,-154 -186,-149 -190,-153 -192,-152 -190,-159 -188,-156ZM-201,153 -206,153 -205,155 -208,158 -211,156 -210,150 -200,147 -200,152ZM-256,161 -253,161 -260,169 -262,166 -260,166 -259,160 -256,159 -256,161ZM-200,159 -201,156 -199,161 -203,165 -208,163 -208,158 -205,158 -204,155 -201,158ZM-109,221 -107,221 -108,226 -115,225 -113,219 -109,218 -110,220ZM-52,189 -49,187 -46,190 -47,193 -51,194 -54,190 -52,190 -55,190 -55,187 -51,188ZM-54,180 -53,183 -50,183 -50,186 -56,185 -54,183 -57,181 -54,178 -53,180ZM-191,206 -190,211 -194,211 -194,209 -195,211 -198,210 -198,206 -192,207ZM-196,171 -193,174 -198,176 -199,168 -195,164 -196,170ZM-170,50 -174,53 -175,51 -173,51 -172,47 -171,49 -168,48 -170,49ZM-24,179 -20,185 -24,185 -27,180 -30,180 -26,177 -24,179ZM-150,-157 -154,-153 -157,-154 -157,-159 -151,-160 -151,-158ZM-166,-213 -163,-212 -162,-208 -168,-205 -168,-210 -173,-214 -171,-218 -167,-219 -167,-214Z"/>
+<g fill="#fff" stroke="#091c36" stroke-width="5">
+<circle cx="-102" cy="-194" r="10"/><circle cx="-62" cy="-44" r="9"/><circle cx="-114" cy="105" r="9"/><circle cx="108" cy="102" r="10"/><circle cx="61" cy="15" r="9"/><circle cx="-147" cy="302" r="9"/>
+</g>
+<path d="M-102-194h-90l-41-40h-62M108 102h67l52 52h76" stroke="#def7fc" stroke-width="2" fill="none"/>
+<g fill="white" font-size="32" font-weight="bold"><text x="-297" y="-250">서울</text><text x="235" y="141">부산</text></g>
+</g>
+</svg>
+<img class="mark" src="./ondo-map/dist/logo.svg" alt="">
+</div>
+<span class="tag" lang="en">03 / WEATHER</span>
+<h2>온도지도<svg aria-hidden="true"><use href="#arrow"/></svg></h2>
+<p>전국 95개 지점의 기온을 색으로 비교해 보세요. 지도를 확대해 동네의 체감온도와 시간별 예보를 확인할 수 있습니다.</p>
+</a>
+</main>
+<footer><span>지도 미리보기의 색상은 예시입니다.</span><a href="./ondo-map/dist/data-license.txt">경계 자료 · 통계청 SGIS / vuski · CC BY 4.0</a></footer>
+</div>
+</body>
+</html>

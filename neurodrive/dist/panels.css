@@ -1,0 +1,74 @@
+dialog{margin:auto;position:fixed;inset:0;width:min(94vw,590px);max-width:none;max-height:90dvh;color:inherit;background:#191c20;border:1px solid #383c42;overflow:hidden;border-radius:17px;box-shadow:0 22px 90px #0009}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#040608bd;backdrop-filter:blur(6px)}
+dialog.wide{width:min(95vw,805px)}
+.dialogTitle,.actions,.switch,.filebar,.courseRow,.labels{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dialogTitle{padding:13px 18px 13px 25px;border-bottom:1px solid var(--rim)}
+.dialogTitle h2{font-size:1.24rem}
+#content{padding:21px 25px 25px;overflow:auto;min-height:0;overscroll-behavior:contain}
+#content p,#content li{color:#bbc1c8;font-size:.97rem;line-height:1.7}
+#content h3{font-weight:680;font-size:1.06rem;margin:23px 0 7px}
+#content h3:first-child{margin-top:0}
+#content strong{color:#f6f7fa;font-weight:630}
+#content .hint{color:#9fa6b0;font-size:.87rem;line-height:1.5;margin-top:9px}
+#content .error{color:#f9b682}
+.actions{margin-top:21px;justify-content:flex-end;flex-wrap:wrap}
+.actions .push{margin-right:auto}
+.actions .btn{min-height:44px}
+.actions .ico,.filebar .ico{width:17px}
+.notice{border:1px solid #374833;border-radius:10px;padding:14px 16px;margin-top:16px;background:#222b21}
+#content .notice strong{color:var(--accent)}
+#content kbd{padding:2px 6px;border:1px solid #474c51;background:#2b2e33;color:#fff;border-radius:5px}
+.courseRow{width:100%;padding:9px 14px 9px 9px;border:1px solid #35383c;margin-bottom:10px;text-align:left;white-space:normal;background:#1d2125;gap:16px}
+.courseRow>span{flex:1}.courseRow svg:not(.ico){width:100px;height:66px;background:#121416;border-radius:6px}
+.courseRow:hover,.courseRow.chosen{background:#232a1f;border-color:#74895b}
+.courseRow.chosen{color:var(--accent)}
+.courseRow small{display:block;color:#9fa7b1;font-size:.84rem;margin-top:6px}
+.courseRow .ico{color:#bbf95a}
+#content label{font-size:.92rem;color:#c7cdd6;display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+#content input:not([type=range]),#content select{background:#101215;border:1px solid #383c41;height:42px;border-radius:9px;padding:0 10px;width:100%;font-variant-numeric:tabular-nums;color:white}
+.inputs{display:flex;gap:14px;margin-block:16px}
+#content .graphBig{height:clamp(150px,27vh,250px);margin:16px 0}
+#content .networkBig{height:clamp(230px,38vh,360px);margin-bottom:15px}
+.networkKey{display:flex;gap:14px;margin-bottom:10px;font-size:.89rem;color:var(--mute)}
+.networkKey i{color:var(--accent);font-style:normal}.networkKey span+span i{color:var(--alt)}
+.diagramBox{background:#111416;border:1px solid #303437;border-radius:10px;padding:14px;margin:14px 0}
+.switch{gap:4px;padding:4px;border-radius:11px;background:#101215;margin-bottom:20px}
+.switch button{flex:1;height:39px;font-size:.94rem;color:var(--mute)}
+.switch button[aria-pressed=true]{background:#30353b;color:white}
+.filebar{margin:14px 0 5px}
+.filebar select{min-width:0;flex:1}
+.filebar button{padding:0 12px}
+#content .legend{margin:0}
+.scroll{overflow:auto;max-height:clamp(150px,30vh,320px);border-radius:9px;border:1px solid #33373d;margin-top:14px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.89rem;text-align:right;line-height:1.4}
+th,td{padding:11px 12px;border-bottom:1px solid #31353a}
+tbody tr:last-child td{border-bottom:0}
+th{position:sticky;top:0;background:#282c31;color:#bbc2c9;font-weight:550}
+td:first-child,th:first-child{text-align:left}td:first-child{color:var(--accent)}
+tbody tr:hover{background:#ffffff08}
+#content .num{color:var(--accent)}
+#draft{aspect-ratio:1000/650;width:100%;height:auto;max-height:50vh;max-width:77vh;touch-action:none;cursor:crosshair;border-radius:10px;background:#101418;margin:auto}
+#content .editButtons{display:flex;gap:6px;margin:0}
+#content .editButtons button{font-size:.85rem;min-height:37px;padding-inline:10px}
+#drawInfo{min-height:21px}
+#batchMeter{margin:20px 0}
+#content .batchActions{margin-top:15px}
+#content .resultNote{margin-top:15px}
+@media(max-width:600px){
+ .dialogTitle{padding:8px 10px 8px 17px}#content{padding:16px}
+ .dialogTitle h2{font-size:1.1rem}
+ #content .btn{padding-inline:11px;font-size:.87rem}
+ .courseRow{gap:9px}.courseRow svg:not(.ico){width:78px}
+ .actions{gap:8px}.actions .push{width:100%}
+ .filebar{flex-wrap:wrap}
+ .inputs{gap:8px}
+ .networkKey{font-size:.82rem}
+ #content .hint{font-size:.81rem}
+ td,th{padding:9px 7px;font-size:.83rem}
+ #content .networkBig{height:250px}
+ #content .editButtons{flex-wrap:wrap}
+ #content .editButtons button{min-height:36px}
+ .switch button{min-width:0;font-size:.84rem}
+}
+#content #compareBox h3{margin-top:18px}
