@@ -5,12 +5,25 @@ const project=(p)=>{p.x=(p.lon-128)*100;p.y=(base(p.lat)-base(36))*100;return p}
 const clamp=(x,lower,upper)=>Math.max(lower,Math.min(upper,x));
 const districts=ATLAS.districts.map(([region,name,lat,lon,d,bounds],i)=>project({region,name:name.replace(/시(?=.+구$)/,"시 "),lat,lon,i:1000+i,path:new Path2D(d),bounds}));
 cities.forEach(project);
+// Place names and coordinates are fixed. Do not compare every district with
+// every station again on each frame of a gesture.
+const labelDistricts=districts.filter(d=>{
+  const name=d.name.replace(/[시군]$/,"");
+  return !cities.some(c=>c.name===name && Math.hypot(c.x-d.x,c.y-d.y)<33);
+});
+const islands=new Set(["울릉도","백령도","독도","흑산도"]);
+for(const d of districts){
+  const [west,south,east,north]=d.bounds;
+  d.box=[(west-128)*100,(base(north)-base(36))*100,(east-128)*100,(base(south)-base(36))*100];
+}
 const country=new Path2D(ATLAS.country), states=new Path2D(ATLAS.provinces), nearby=new Path2D(ATLAS.near), edges=new Path2D(ATLAS.lines);
 const texture=new Image();texture.src="relief.webp";texture.onload=()=>scheduleDraw();
 const seaNames=[["서  해",124.89,36.21],["동  해",130.99,36.42],["남  해",128.03,33.92]].map(([name,lon,lat])=>project({name,lon,lat}));
 const minZoom=.72,maxZoom=14;
 const view={x:-28,y:10,z:1};
-let w,h,ratio,px,anchorX,anchorY,phone,compact,frame,motion;
+let w,h,px,anchorX,anchorY,phone,compact,frame,motion;
+let padX,padY,layerW,layerH,layer,settle,originLeft,originTop;
+cv.style.transformOrigin="0 0";
 let selected=cities[0],metric=TEMP,ready=false,field=null,domain=null;
 const theme=['#8245e8','#525cee','#2685ff','#10b8fe','#00d4d2','#29d893','#9ce059','#f5dd49','#ff9e38','#fb5051'];
 const rgb=theme.map(s=>s.slice(1).match(/../g).map(x=>parseInt(x,16)));
@@ -67,8 +80,15 @@ const scale=()=>px*view.z;
 const sx=x=>anchorX+(x-view.x)*scale(),sy=y=>anchorY+(y-view.y)*scale();
 const world=(x,y)=>({x:view.x+(x-anchorX)/scale(),y:view.y+(y-anchorY)/scale()});
 function resizeMap(){
-  w=plane.clientWidth;h=plane.clientHeight;ratio=Math.min(devicePixelRatio||1,2);
-  cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio);
+  const rect=plane.getBoundingClientRect();
+  originLeft=rect.left;originTop=rect.top;
+  w=plane.clientWidth;h=plane.clientHeight;
+  // Overscan the map rather than allocating a world-size canvas at high zoom.
+  padX=Math.min(320,Math.ceil(w*.22));padY=Math.min(240,Math.ceil(h*.24));
+  layerW=w+2*padX;layerH=h+2*padY;
+  cv.style.width=layerW+"px";cv.style.height=layerH+"px";
+  plane.style.background="radial-gradient(circle "+Math.max(w*.67,h*.82)+"px at 54% 50%,#122e46,#0a1e32 70%,#081728)";
+  layer=null;
   phone=w<=690;compact=phone||w<=850||innerHeight<=570;
   const landscape=h<445 && w>550;
   const left=compact?0:parseFloat(getComputedStyle($("detail")).width)+40;
@@ -89,19 +109,30 @@ function resizeMap(){
   }
   scheduleDraw();
 }
-function scheduleDraw(){if(!frame)frame=requestAnimationFrame(draw)}
+function scheduleDraw(moving=false){
+  if(moving){
+    clearTimeout(settle);
+    // Restore pixel-accurate outlines once wheel/pinch/drag/flight has settled.
+    settle=setTimeout(()=>{settle=0;scheduleDraw()},125);
+  }
+  if(!frame)frame=requestAnimationFrame(draw);
+}
 function shade(alpha){
   if(!texture.naturalWidth)return;
   ctx.save();ctx.globalCompositeOperation="overlay";ctx.globalAlpha=alpha;
   ctx.drawImage(texture,-565.625,-496.06109,1125,984.375);ctx.restore();
 }
-function draw(){
-  frame=0;
-  const s=scale();
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  const sea=ctx.createRadialGradient(w*.54,h*.51,0,w*.54,h*.5,Math.max(w*.67,h*.82));
-  sea.addColorStop(0,"#122e46");sea.addColorStop(.7,"#0a1e32");sea.addColorStop(1,"#081728");
-  ctx.fillStyle=sea;ctx.fillRect(0,0,w,h);
+function paintLayer(s,detailWidth,preview){
+  // A long fling can exhaust the overscan. Limit only the intermediate
+  // raster, keeping labels at native resolution and the projection exact.
+  const budget=preview?1600000:12000000;
+  const ratio=Math.min(devicePixelRatio||1,preview?1:2,Math.sqrt(budget/(layerW*layerH)),8192/Math.max(layerW,layerH));
+  const rw=Math.max(1,Math.round(layerW*ratio)),rh=Math.max(1,Math.round(layerH*ratio));
+  if(cv.width!==rw)cv.width=rw;
+  if(cv.height!==rh)cv.height=rh;
+  const rx=cv.width/layerW,ry=cv.height/layerH;
+  ctx.resetTransform();ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(rx,0,0,ry,rx*padX,ry*padY);
   ctx.save();ctx.translate(sx(0),sy(0));ctx.scale(s,s);
   ctx.fillStyle="#203349";ctx.fill(nearby);
   ctx.save();ctx.clip(nearby);shade(.32);ctx.restore();
@@ -119,8 +150,8 @@ function draw(){
   if(s>1.15){
     ctx.lineWidth=.78/s;ctx.strokeStyle="rgba(252,255,255,"+Math.min(.33,.12*(s-1.15))+")";
     for(const d of districts){
-      const [x1,y1,x2,y2]=d.bounds;
-      if(sx((x1-128)*100)>w||sx((x2-128)*100)<0||sy((base(y1)-base(36))*100)<0||sy((base(y2)-base(36))*100)>h)continue;
+      const [x1,y1,x2,y2]=d.box;
+      if(sx(x1)>w+padX||sx(x2)<-padX||sy(y1)>h+padY||sy(y2)<-padY)continue;
       ctx.stroke(d.path);
     }
   }
@@ -131,7 +162,7 @@ function draw(){
   ctx.restore();
   if(field && domain){
     for(const p of cities){
-      if(!["울릉도","백령도","독도","흑산도"].includes(p.name)||p===selected||!p.data||s>3)continue;
+      if(!islands.has(p.name)||p===selected||!p.data||s>3)continue;
       const col=colors[clamp(Math.round(1023*(p.data.current[metric]-domain[0])/domain[1]),0,1023)];
       ctx.beginPath();ctx.arc(sx(p.x),sy(p.y),4.4,0,Math.PI*2);
       ctx.fillStyle="rgb("+col.join(",")+")";ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle="#ffffffdd";ctx.stroke();
@@ -140,9 +171,32 @@ function draw(){
   ctx.fillStyle="#88afcf8a";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.font="520 "+(phone?13:16)+"px Ondo, sans-serif";
   if("letterSpacing" in ctx)ctx.letterSpacing=phone?"3px":"6px";
-  for(const p of seaNames)if(sx(p.x)>(!compact&&p.name==="서  해"?parseFloat(getComputedStyle($("detail")).width)+75:35) && sx(p.x)<w-35 && !(s<.63 && p.name==="남  해"))ctx.fillText(p.name,sx(p.x),sy(p.y));
-  drawMarkers();
-  $("zoomOut").disabled=view.z<=minZoom+.001;$("zoomIn").disabled=view.z>=maxZoom-.001;
+  for(const p of seaNames)if(sx(p.x)>(!compact&&p.name==="서  해"?detailWidth+75:35) && sx(p.x)<w-35 && !(s<.63 && p.name==="남  해"))ctx.fillText(p.name,sx(p.x),sy(p.y));
+}
+function draw(){
+  frame=0;
+  if(!w||!h)return;
+  const detail=$("detail"),width=detail.offsetWidth;
+  const right=detail.offsetLeft+width,bottom=detail.offsetTop+detail.offsetHeight;
+  const s=scale(),x=sx(0),y=sy(0);
+  // The cached origin and the marker coordinates share the same projection.
+  // Rebuild immediately for new data or when a transformed edge would show.
+  let k=layer?s/layer.s:1;
+  let tx=layer?x-k*(layer.x+padX):0,ty=layer?y-k*(layer.y+padY):0;
+  if(!layer || layer.field!==field || layer.selected!==selected || layer.texture!==texture.naturalWidth ||
+     layer.width!==width || k>1.65 || tx>0 || ty>0 || tx+k*layerW<w || ty+k*layerH<h ||
+     (!settle && (layer.preview || layer.s!==s || layer.x!==x || layer.y!==y))){
+    const preview=!!settle;
+    paintLayer(s,width,preview);
+    layer={x,y,s,width,field,selected,texture:texture.naturalWidth,preview};
+    k=1;tx=-padX;ty=-padY;
+  }
+  cv.style.transform="translate3d("+tx+"px,"+ty+"px,0) scale("+k+")";
+  drawMarkers(right,bottom);
+  const out=$("zoomOut"),into=$("zoomIn");
+  const atMin=view.z<=minZoom+.001,atMax=view.z>=maxZoom-.001;
+  if(out.disabled!==atMin)out.disabled=atMin;
+  if(into.disabled!==atMax)into.disabled=atMax;
 }
 function reading(p){
   const t=p.data?.current[metric];
@@ -156,11 +210,14 @@ function setMarker(p,active,small,x,y){
     markers.append(el);
   }
   const el=p.el, val=reading(p);
-  el.className="marker"+(active?" selected":small?" small":"");
-  if(el.lastChild.textContent!==val)el.lastChild.textContent=val;
-  el.setAttribute("aria-label",p.name+" "+val);
+  const cls="marker"+(active?" selected":small?" small":"");
+  if(el.className!==cls)el.className=cls;
+  if(p.readout!==val){
+    p.readout=val;el.lastChild.textContent=val;
+    el.setAttribute("aria-label",p.name+" "+val);
+  }
   el.style.transform="translate3d("+Math.round(x)+"px,"+Math.round(y)+"px,0) translate(-50%,"+(active?"calc(-100% - 16px)":"-50%")+")";
-  el.hidden=false;
+  if(el.hidden)el.hidden=false;
 }
 let placed=[],nearTimer,nearBusy=false,nearLast=0;
 function queueDistricts(points){
@@ -184,16 +241,16 @@ function queueDistricts(points){
     }
   },Math.max(550,nearLast+5500-Date.now()));
 }
-function drawMarkers(){
+function drawMarkers(infoRight,infoBottom){
   const old=placed;placed=[];
-  const info=$("detail"),infoRight=info.offsetLeft+info.offsetWidth,infoBottom=info.offsetTop+info.offsetHeight;
+  const info=$("detail");
   const taken=[];
   const s=scale();
   const pending=[];let detailsCount=0;
   const add=(p,active)=>{
     const small=!active && p.i>=9;
     const shift=!active && p.name==="인천" && s<2.3 ? -clamp((phone?71:82)-34*s,2,phone?42:51):0;
-    const island=!active && ["울릉도","백령도","독도","흑산도"].includes(p.name) && s<=3;
+    const island=!active && islands.has(p.name) && s<=3;
     const x=sx(p.x)+shift+(!active && p.name==="목포" && s<1.15 ? -17:0),y=sy(p.y)-(island?27:0);
     const width=active?Math.max(88,p.name.length*16+51):Math.max(phone?36:42,p.name.length*(phone?13:15)+3);
     const box=[x-width/2,y-(active?55:phone?17:20),x+width/2,y+(active?10:phone?17:20)];
@@ -213,13 +270,14 @@ function drawMarkers(){
   for(const p of cities.slice(0,max))if(p!==selected)add(p,false);
   if(s>1.8 && ready){
     const extra=s>2.3 && view.z>=2.2;
-    const candidates=districts.filter(d=>d!==selected && (extra || cacheIsFresh([d.data])) &&
+    const candidates=labelDistricts.filter(d=>d!==selected &&
       Math.abs(sx(d.x)-w/2)<w/2-25 && Math.abs(sy(d.y)-h/2)<h/2-25 &&
-      !cities.some(c=>c.name===d.name.replace(/[시군]$/,"") && Math.hypot(c.x-d.x,c.y-d.y)<33));
+      (extra || (d.data && age(d.data)<PERIOD)));
     candidates.sort((a,b)=>(a.x-view.x)**2+(a.y-view.y)**2-(b.x-view.x)**2-(b.y-view.y)**2);
     for(const d of candidates)add(d,false);
   }
-  queueDistricts(pending);
+  if(settle)clearTimeout(nearTimer);
+  else queueDistricts(pending);
   for(const p of old)if(!placed.includes(p))p.el.hidden=true;
 }
 function hit(x,y){
@@ -233,7 +291,7 @@ function constrain(v){
   v.x=clamp(v.x,-345,394);v.y=clamp(v.y,-339,359);
   return v;
 }
-function change(v){Object.assign(view,constrain(v));scheduleDraw()}
+function change(v){Object.assign(view,constrain(v));scheduleDraw(true)}
 function fly(to){
   cancelAnimationFrame(motion);constrain(to);
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){change(to);return}
@@ -258,7 +316,7 @@ $("zoomIn").onclick=()=>zoomAt(anchorX,anchorY,1.52,true);
 $("zoomOut").onclick=()=>zoomAt(anchorX,anchorY,1/1.52,true);
 const pointers=new Map();
 let origin,moved=false;
-function local(e){const r=plane.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function local(e){return{x:e.clientX-originLeft,y:e.clientY-originTop}}
 function pair(){
   const [a,b]=Array.from(pointers.values());
   return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}:{...a,d:1};
@@ -282,7 +340,8 @@ plane.addEventListener("pointermove",e=>{
   pointers.set(e.pointerId,local(e));
   const p=pair();
   if(!moved && Math.hypot(p.x-origin.x,p.y-origin.y)<4)return;
-  moved=true;plane.classList.add("drag");
+  moved=true;
+  plane.classList.add("drag");
   const z=clamp(origin.zoom*p.d/origin.d,minZoom,maxZoom);
   change({x:origin.point.x-(p.x-anchorX)/(px*z),y:origin.point.y-(p.y-anchorY)/(px*z),z});
 });

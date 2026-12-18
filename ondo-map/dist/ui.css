@@ -35,7 +35,7 @@ kbd{font:500 .84rem Ondo;border:1px solid #465567;border-radius:5px;display:grid
 #about{margin-right:-6px}
 main,#map,#surface,#markers{position:absolute;inset:0;overflow:hidden}
 main{top:var(--head);isolation:isolate}
-#map{touch-action:none;cursor:grab;background:#0b1d30;user-select:none;outline:none}
+#map{touch-action:none;cursor:grab;background:#0b1d30;user-select:none;outline:none;isolation:isolate}
 #map.drag{cursor:grabbing}
 #map.drag .marker{pointer-events:none}
 #surface{width:100%;height:100%}
